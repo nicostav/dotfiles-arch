@@ -1,2 +1,3 @@
 alias ll='ls -lsa'
 alias nvimm='nvim .'
+alias cat='bat'

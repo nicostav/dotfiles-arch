@@ -265,9 +265,10 @@ local keybinds = require("keybinds")
 
 -- Autostart
 hl.on("hyprland.start", function()
-    hl.exec_cmd("kitty")
+    hl.exec_cmd("wezterm")
     hl.exec_cmd("waybar -c ~/.config/waybar/config.jsonc")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("keepassxc")
     hl.exec_cmd("firefox")
+    hl.exec_cmd("poweralertd")
 end)

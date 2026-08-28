@@ -1,3 +1,4 @@
+#
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
@@ -102,4 +103,8 @@ source $ZSH/oh-my-zsh.sh
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
+# SSH Agent path
+export SSH_AUTH_SOCK=/run/user/1000/keepassxc-ssh-agent.socket
 source ~/.zshrc_alias
+. "$HOME/.cargo/env"
+export PATH="$HOME/.local/bin:$PATH"

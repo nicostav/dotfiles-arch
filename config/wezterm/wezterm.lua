@@ -263,6 +263,11 @@ config.mouse_bindings = {
   },
 }
 
+-- Configure keepass ssh agent
+config.set_environment_variables = {
+  SSH_AUTH_SOCK = '/run/user/1000/keepassxc-ssh-agent.socket',
+}
+
 -- Import Projects Functionality
 local projects = require("projects")
 projects.setup(config)

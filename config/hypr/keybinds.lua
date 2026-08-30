@@ -136,7 +136,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 -- Mute and lock the system
 
-hl.bind(mainMod .. " + " .. "ESCAPE", hl.dsp.exec_cmd("pactl set-sink-mute @DEFAULT_SINK@ 1 && hyprlock"))
+hl.bind(mainMod .. " + " .. "ESCAPE", hl.dsp.exec_cmd("~/.config/hypr/scripts/powermenu.sh"))
 
 -- Hyprshot
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprshot -m region"))

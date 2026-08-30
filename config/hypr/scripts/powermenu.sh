@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
-# ~/.config/hypr/scripts/powermenu.sh
 
 entries="⏻ Shutdown\n Reboot\n Logout\n Lock"
 
 selected=$(echo -e "$entries" | wofi --dmenu --prompt "Power Menu" --width 250 --height 200)
 
 case "$selected" in
-    "⏻ Shutdown")
+    *Shutdown*)
         systemctl poweroff
         ;;
-     Reboot)
+    *Reboot*)
         systemctl reboot
         ;;
-     Logout)
+    *Logout*)
         hyprctl dispatch exit
         ;;
-     Lock)
-        hyprlock  # or swaylock, depending on what you use
+    *Lock*)
+	pactl set-sink-mute @DEFAULT_SINK@ 1 && hyprlock
+	;;
+    *)
+        exit 1
         ;;
 esac

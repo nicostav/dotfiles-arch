@@ -1,5 +1,5 @@
 return {
-    terminal = "kitty",
+    terminal = "wezterm",
     fileManager = "thunar",
     menu = "wofi --show drun",
 }

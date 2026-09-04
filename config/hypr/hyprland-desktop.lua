@@ -170,6 +170,9 @@ hl.env("HYPRCURSOR_SIZE", 18)
 -- https://wiki.hypr.land/Configuring/Variables/#general
 
 hl.config({
+    cursor = {
+        no_hardware_cursors = true
+    },
     general = {
         gaps_in = 5,
         gaps_out = 20,

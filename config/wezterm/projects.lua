@@ -21,7 +21,7 @@ local M = {}
 --      panes  — list of panes, each with:
 --        cwd       — directory for this pane (use "file:///path", optional)
 --        cmd       — command to run on startup (optional)
---        size      — fraction of space this pane takes (optional, 0.0–1.0)
+--        size      — fraction of space this pane takes (optional, 0.0-1.0)
 --        direction — "Right" or "Bottom" for splits (first pane is always root)
 --
 --  NOTE on cwd:

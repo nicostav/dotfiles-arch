@@ -195,6 +195,12 @@ config.keys = {
   { key = "[", mods = "ALT", action = act.SwitchWorkspaceRelative(-1) },
   { key = "]", mods = "ALT", action = act.SwitchWorkspaceRelative(1) },
 
+  -- ── Tab reordering ────────────────────────────────────────
+  --  Alt+Shift+P     move current tab left
+  --  Alt+Shift+N     move current tab right
+  { key = "P", mods = "ALT|SHIFT", action = act.MoveTabRelative(-1) },
+  { key = "N", mods = "ALT|SHIFT", action = act.MoveTabRelative(1) },
+
   -- ── Resurrect — manual save & restore ────────────────────
   --  Alt+Shift+S     manually save current workspace now
   --  Alt+Shift+O     open fuzzy picker to restore any saved state

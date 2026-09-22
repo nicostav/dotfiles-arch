@@ -31,12 +31,21 @@ local M = {}
 --    in the first pane cannot pollute the cwd of later splits.
 -- ============================================================
 
+-- wezterm.home_dir resolves the current user's actual home directory
+-- (e.g. /home/kali), so paths built from it work regardless of username.
+-- Falls back to $HOME if wezterm.home_dir is unset in this environment.
+local home = wezterm.home_dir or os.getenv("HOME")
+local oscp_root = home .. "/oscp/"
+local testproject_root = home .. "/workspace/"
+wezterm.log_info("projects.lua: home = " .. tostring(home))
+wezterm.log_info("projects.lua: oscp_root = " .. tostring(oscp_root))
+
 local projects = {
 
   -- ── Example project: a Python project ────────────────────
   {
     name = "testproject",
-    cwd  = "file:///home/nixos/workspace/",
+    cwd  = testproject_root,
     tabs = {
       {
         name  = "editor",
@@ -51,6 +60,31 @@ local projects = {
           { direction = "Bottom", size = 0.3 },
         },
       },
+    },
+  },
+
+  -- ── OSCP ───────────────────────────────────────────────────
+  {
+    name = "oscp",
+    cwd  = oscp_root,
+    tabs = {
+      { name = "attacker",    panes = { {} } },
+      {
+        name  = "fileshare",
+        panes = {
+          { cmd = "miniserve . --upload-files" },
+          {
+            direction = "Bottom",
+            size      = 0.5,
+            cwd       = oscp_root .. "ligolo/",
+            cmd       = "./proxy -selfcert -laddr 0.0.0.0:8989",
+          },
+        },
+      },
+      { name = "ad",          panes = { { cwd = oscp_root .. "ad/" } } },
+      { name = "standalone1", panes = { { cwd = oscp_root .. "standalone1/" } } },
+      { name = "standalone2", panes = { { cwd = oscp_root .. "standalone2/" } } },
+      { name = "standalone3", panes = { { cwd = oscp_root .. "standalone3/" } } },
     },
   },
 

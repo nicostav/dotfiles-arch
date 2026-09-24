@@ -202,14 +202,19 @@ config.keys = {
   { key = "N", mods = "ALT|SHIFT", action = act.MoveTabRelative(1) },
 
   -- ── Resurrect — manual save & restore ────────────────────
-  --  Alt+Shift+S     manually save current workspace now
+  --  Alt+Shift+S     manually save current WORKSPACE now
+  --  Alt+Shift+T     manually save current TAB only
   --  Alt+Shift+O     open fuzzy picker to restore any saved state
+  --  Alt+Shift+D     open fuzzy picker to delete a saved state
   { key = "S", mods = "ALT|SHIFT",
     action = wezterm.action_callback(function(_, _)
       resurrect.state_manager.save_state(
         resurrect.workspace_state.get_workspace_state()
       )
     end),
+  },
+  { key = "T", mods = "ALT|SHIFT",
+    action = resurrect.tab_state.save_tab_action(),
   },
   { key = "O", mods = "ALT|SHIFT",
     action = wezterm.action_callback(function(win, pane)
@@ -232,7 +237,26 @@ config.keys = {
           local state = resurrect.state_manager.load_state(id, "tab")
           resurrect.tab_state.restore_tab(pane:tab(), state, opts)
         end
-      end)
+      end, {
+        show_state_with_date = true,
+        date_format           = "%d-%m-%Y %H:%M:%S",
+      })
+    end),
+  },
+
+  --  Alt+Shift+D     delete a saved state via fuzzy picker
+  { key = "D", mods = "ALT|SHIFT",
+    action = wezterm.action_callback(function(win, pane)
+      resurrect.fuzzy_loader.fuzzy_load(win, pane, function(id, _)
+        resurrect.state_manager.delete_state(id)
+      end, {
+        title               = "Delete State",
+        description         = "Select State to Delete and press Enter = accept, Esc = cancel, / = filter",
+        fuzzy_description   = "Search State to Delete: ",
+        is_fuzzy            = true,
+        show_state_with_date = true,
+        date_format           = "%d-%m-%Y %H:%M:%S",
+      })
     end),
   },
 

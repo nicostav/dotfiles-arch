@@ -72,7 +72,7 @@ local projects = {
       {
         name  = "fileshare",
         panes = {
-          { cmd = "miniserve . --upload-files" },
+          { cmd = "miniserve . --upload-files -p443" },
           {
             direction = "Right",
             size      = 0.5,

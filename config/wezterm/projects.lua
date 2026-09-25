@@ -74,10 +74,10 @@ local projects = {
         panes = {
           { cmd = "miniserve . --upload-files" },
           {
-            direction = "Bottom",
+            direction = "Right",
             size      = 0.5,
             cwd       = oscp_root .. "ligolo/",
-            cmd       = "./proxy -selfcert -laddr 0.0.0.0:8989",
+            cmd       = "./ligolo-proxy-unix -selfcert -laddr 0.0.0.0:8989",
           },
         },
       },

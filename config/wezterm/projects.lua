@@ -77,7 +77,7 @@ local projects = {
             direction = "Right",
             size      = 0.5,
             cwd       = oscp_root .. "ligolo/",
-            cmd       = "./ligolo-proxy-unix -selfcert -laddr 0.0.0.0:8989",
+            cmd       = "./ligolo-proxy-unix -selfcert -laddr 0.0.0.0:8989 -api-laddr 127.0.0.1:8081",
           },
         },
       },

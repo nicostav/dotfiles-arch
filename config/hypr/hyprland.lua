@@ -74,6 +74,9 @@ hl.env("XCURSOR_SIZE", 18)
 
 hl.env("HYPRCURSOR_SIZE", 18)
 
+-- Better scaling for Xwayland applications
+hl.env("GDK_SCALE", "2")
+
 --##################
 
 --## PERMISSIONS ###
@@ -126,6 +129,9 @@ hl.config({
             active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
             inactive_border = "rgba(595959aa)",
         },
+    },
+    xwayland = {
+    	force_zero_scaling = true,
     },
 })
 

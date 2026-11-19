@@ -87,6 +87,7 @@ CONFIG_DIRS=(
     wofi
     systemd
     mimeapps.list
+    opencode
 )
 
 # Single files copied from the repo root into $HOME (backed up if present)

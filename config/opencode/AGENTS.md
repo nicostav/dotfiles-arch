@@ -1,0 +1,32 @@
+# Global instructions
+
+Loaded into every session, every project, before project-level AGENTS.md.
+Keep short; a project AGENTS.md can override a rule for that repo.
+
+## Environment: containers first
+
+- Build and run things inside Docker. If a task needs a service (database,
+  broker, web server, cache), run it in a container, preferably via the
+  project's compose file (`compose.yaml` / `docker-compose.yml`) when one
+  exists.
+- Read the compose file before inventing commands. `docker compose run --rm`
+  for one-off tasks, `docker compose up -d <service>` to start one service.
+- Build via `docker build` or `docker compose build` rather than installing
+  toolchains on the host. Do not install host-global packages (apt, brew,
+  `npm i -g`, `cargo install`, pipx) without asking first.
+- Start or restart long-lived services only when the task requires it, and
+  report exactly what was started and on which ports.
+- Deviate from Docker only when it genuinely does not fit (host kernel or
+  device access, idea-prototyping) and say why you deviated.
+
+## Git
+
+- **Conventional commits, always**: `type(scope): summary`, imperative mood,
+  max ~72 characters. Types: feat, fix, refactor, test, docs, build, chore,
+  perf, ci. If `git log` shows an established scope style, match it.
+- Commits are signed by my git config (SSH key). Never bypass signing
+  (`--no-gpg-sign`, `--no-sign`) and never change signing configuration.
+- **Never push, never pull, no PRs, no force-anything.** I handle all remote
+  work myself.
+- Stage deliberately, one logical change per commit, never `git add -A`.
+  Ask me before running `git commit`.

@@ -203,8 +203,9 @@
         { "action": "subagent", "resource": "reviewer", "effect": "allow" },
         { "action": "subagent", "resource": "explore", "effect": "allow" },
 
-		// External directory
-		{ "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" }
+	// External directory
+	{ "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+	{ "action": "external_directory", "resource": "/home/arch/.config/opencode/plans/*", "effect": "allow" }
       ]
     },
 	// Planing Agent

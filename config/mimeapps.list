@@ -30,6 +30,12 @@ application/x-extension-shtml=zen.desktop
 application/xhtml+xml=zen.desktop
 application/x-extension-xhtml=zen.desktop
 application/x-extension-xht=zen.desktop
+x-scheme-handler/pttp=CiscoPacketTracerPtsa-9.0.1.desktop
+application/x-pka=CiscoPacketTracer-9.0.1.desktop
+application/x-pkt=CiscoPacketTracer-9.0.1.desktop
+application/x-pkz=CiscoPacketTracer-9.0.1.desktop
+application/x-pksz=CiscoPacketTracer-9.0.1.desktop
+x-scheme-handler/opencode=ai.opencode.desktop.desktop
 
 [Added Associations]
 x-scheme-handler/mailto=userapp-Thunderbird-8LNZI3.desktop;
@@ -44,7 +50,7 @@ x-scheme-handler/webcal=userapp-Thunderbird-8DBWI3.desktop;
 x-scheme-handler/webcals=userapp-Thunderbird-8DBWI3.desktop;
 application/octet-stream=sublime_text.desktop;codium.desktop;
 text/html=firefox.desktop;sublime_text.desktop;zen.desktop;
-application/pdf=onlyoffice-desktopeditors.desktop;
+application/pdf=zen.desktop;onlyoffice-desktopeditors.desktop;
 x-scheme-handler/sftp=thunar.desktop;
 x-scheme-handler/http=zen.desktop;
 x-scheme-handler/https=zen.desktop;

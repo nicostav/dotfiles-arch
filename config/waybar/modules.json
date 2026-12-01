@@ -92,4 +92,8 @@
 	"interval": 5,
 	"format-icons": ["",""],
     },
+        "tray": {
+	"icon-size": 20,
+	"spacing": 10
+    }
 }

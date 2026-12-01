@@ -3,7 +3,8 @@
 # Safe to re-run: installed packages are skipped, existing configs are backed up.
 #
 # Usage: ./install.sh            (run as your normal user, NOT with sudo)
-#        ./install.sh --dry-run  (show what would happen, change nothing)
+#        ./install.sh --dry-run      (show what would happen, change nothing)
+#        ./install.sh --links-only   (only symlink configs; no packages/sudo)
 
 set -euo pipefail
 
@@ -76,7 +77,7 @@ AUR_PACKAGES=(
     tokyonight-gtk-theme-git
 )
 
-# Folders in this repo's config/ dir to copy into ~/.config
+# Folders in this repo's config/ dir to symlink into ~/.config
 # Leave empty to copy every folder found in config/
 CONFIG_DIRS=(
     dunst
@@ -90,10 +91,11 @@ CONFIG_DIRS=(
     opencode
 )
 
-# Single files copied from the repo root into $HOME (backed up if present)
+# Files symlinked from the repo root into $HOME, as repo_name:target_name
+# (existing targets are backed up)
 HOME_FILES=(
-    .zshrc
-    .zshrc_alias
+    zshrc:.zshrc
+    zshrc_alias:.zshrc_alias
 )
 
 
@@ -127,7 +129,14 @@ CONFIG_DEST="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUP_DIR="$HOME/.config-backup/$(date +%Y%m%d-%H%M%S)"
  
 DRY_RUN=false
-[[ "${1:-}" == "--dry-run" ]] && DRY_RUN=true
+LINKS_ONLY=false
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run)    DRY_RUN=true ;;
+        --links-only) LINKS_ONLY=true ;;
+        *) echo "Unknown option: $arg" >&2; exit 1 ;;
+    esac
+done
  
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m==> WARNING:\033[0m %s\n' "$*" >&2; }
@@ -188,23 +197,37 @@ backup_existing() {
     fi
 }
  
-copy_home_files() {
+# Symlink src -> dest. Skips if already correctly linked; otherwise any
+# existing file/dir/link at dest is moved to the backup dir first.
+link_path() {
+    local src="$1" dest="$2" name="$3"
+    if [[ -L "$dest" && "$(readlink -f "$dest")" == "$(readlink -f "$src")" ]]; then
+        log "  $name already linked, skipping."
+        return
+    fi
+    backup_existing "$dest" "$name"
+    log "  $name -> $src"
+    run mkdir -p "$(dirname "$dest")"
+    run ln -s "$src" "$dest"
+}
+
+link_home_files() {
     [[ ${#HOME_FILES[@]} -eq 0 ]] && return
-    log "Copying files to $HOME..."
-    local name
-    for name in "${HOME_FILES[@]}"; do
-        if [[ ! -f "$REPO_DIR/$name" ]]; then
-            warn "$name not found in repo, skipping."
+    log "Linking files into $HOME..."
+    local entry repo_name target
+    for entry in "${HOME_FILES[@]}"; do
+        repo_name="${entry%%:*}"
+        target="${entry#*:}"
+        if [[ ! -f "$REPO_DIR/$repo_name" ]]; then
+            warn "$repo_name not found in repo, skipping."
             continue
         fi
-        backup_existing "$HOME/$name" "$name"
-        log "  $name"
-        run cp "$REPO_DIR/$name" "$HOME/$name"
+        link_path "$REPO_DIR/$repo_name" "$HOME/$target" "$target"
     done
 }
  
-copy_configs() {
-    copy_home_files
+link_configs() {
+    link_home_files
  
     [[ -d "$CONFIG_SRC" ]] || { warn "No config/ dir in repo, skipping configs."; return; }
  
@@ -216,22 +239,18 @@ copy_configs() {
         done
     fi
  
-    log "Copying configs to $CONFIG_DEST..."
+    log "Linking configs into $CONFIG_DEST..."
     run mkdir -p "$CONFIG_DEST"
  
     for name in "${dirs[@]}"; do
         local src="$CONFIG_SRC/$name"
-        local dest="$CONFIG_DEST/$name"
  
         if [[ ! -e "$src" ]]; then
             warn "config/$name not found in repo, skipping."
             continue
         fi
  
-        backup_existing "$dest" "$name"
- 
-        log "  $name"
-        run cp -r "$src" "$dest"
+        link_path "$src" "$CONFIG_DEST/$name" "$name"
     done
 }
  
@@ -294,10 +313,16 @@ enable_services() {
  
 main() {
     $DRY_RUN && log "DRY RUN - nothing will be changed."
+    if $LINKS_ONLY; then
+        [[ $EUID -eq 0 ]] && die "Run as your normal user, not root."
+        link_configs
+        log "Done (links only)."
+        return
+    fi
     check_environment
     install_packages
     install_aur_packages
-    copy_configs
+    link_configs
     install_ohmyzsh
     enable_services
     log "Done."

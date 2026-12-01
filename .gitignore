@@ -1,0 +1,4 @@
+# opencode runtime state (config/opencode is symlinked to ~/.config/opencode)
+config/opencode/plans/
+config/opencode/service.json
+config/opencode/secrets/

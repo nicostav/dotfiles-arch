@@ -30,3 +30,5 @@ Keep short; a project AGENTS.md can override a rule for that repo.
   work myself.
 - Stage deliberately, one logical change per commit, never `git add -A`.
   Ask me before running `git commit`.
+- Always use branches for changes. The main branch is protected in most cases
+  so local changes could not be pushed there.

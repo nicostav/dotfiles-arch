@@ -32,3 +32,9 @@ Keep short; a project AGENTS.md can override a rule for that repo.
   Ask me before running `git commit`.
 - Always use branches for changes. The main branch is protected in most cases
   so local changes could not be pushed there.
+
+## Plans
+
+- Write all plans to /home/arch/workspace/plans/ as Markdown, named <project>-<topic>.md.
+- Before starting implementation, check that directory for an existing plan for the current project and follow it.
+- Never write plans anywhere else.

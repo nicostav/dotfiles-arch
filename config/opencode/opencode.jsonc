@@ -211,14 +211,15 @@
 	// External directory
 	{ "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
 	{ "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
-	{ "action": "external_directory", "resource": "/home/arch/.config/opencode/plans/*", "effect": "allow" }
+	{ "action": "external_directory", "resource": "~/workspace/plans/*", "effect": "allow" },
+	{ "action": "edit", "resource": "/home/arch/workspace/plans/*", "effect": "allow" }
       ]
     },
 	// Planing Agent
     "plan": {
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "edit", "resource": ".opencode/plans/**", "effect": "allow" }
+        { "action": "edit", "resource": "/home/arch/workspace/plans/*", "effect": "allow" }
       ]
     },
     // Read-only reviewer for /review

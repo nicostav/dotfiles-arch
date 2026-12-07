@@ -56,9 +56,9 @@ config.colors = {
     background         = "#1a1b26",
     active_tab         = { bg_color = "#7aa2f7", fg_color = "#1a1b26", intensity = "Bold" },
     inactive_tab       = { bg_color = "#1a1b26", fg_color = "#565f89" },
-    inactive_tab_hover = { bg_color = "#24283b", fg_color = "#a9b1d6" },
+    inactive_tab_hover = { bg_color = "#292e42", fg_color = "#a9b1d6" },
     new_tab            = { bg_color = "#1a1b26", fg_color = "#565f89" },
-    new_tab_hover      = { bg_color = "#24283b", fg_color = "#7aa2f7" },
+    new_tab_hover      = { bg_color = "#292e42", fg_color = "#7aa2f7" },
   },
 }
 

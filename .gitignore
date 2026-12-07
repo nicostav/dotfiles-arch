@@ -2,3 +2,10 @@
 config/opencode/plans/
 config/opencode/service.json
 config/opencode/secrets/
+
+# never commit private keys
+id_*
+!id_*.pub
+*.key
+*.pem
+.git-credentials

@@ -250,9 +250,14 @@ hl.device({
 
 -- See https://wiki.hypr.land/Configuring/Workspace-Rules/ for workspace rules
 
--- Example windowrule
-
--- windowrule = float,class:^(kitty)$,title:^(kitty)$
+-- Thunar: small floating, centered rename dialog instead of a tiled window
+hl.window_rule({
+    name   = "thunar-rename",
+    match  = { class = "^([Tt]hunar)$", title = "^(Rename.*)$" },
+    float  = true,
+    center = true,
+    size   = "500 150",
+})
 
 -- Ignore maximize requests from apps. You'll probably like this.
 

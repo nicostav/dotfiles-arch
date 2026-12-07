@@ -1,0 +1,3 @@
+[user]
+	email = github@nicostav.com
+	signingkey = ~/.ssh/id_git_sign.pub

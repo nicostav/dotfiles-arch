@@ -90,6 +90,7 @@ CONFIG_DIRS=(
     systemd
     mimeapps.list
     opencode
+    git
 )
 
 # Folders in this repo's config/themes/ symlinked into ~/.local/share/themes
@@ -105,6 +106,7 @@ GTK_THEME_NAME="TokyoNight-Night"
 HOME_FILES=(
     zshrc:.zshrc
     zshrc_alias:.zshrc_alias
+    gitconfig:.gitconfig
 )
 
 

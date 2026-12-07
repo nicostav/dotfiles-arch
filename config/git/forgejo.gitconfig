@@ -1,0 +1,3 @@
+[user]
+	email = disroot@nicostav.com
+	signingkey = ~/.ssh/id_git_sign.pub

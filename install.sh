@@ -94,11 +94,11 @@ CONFIG_DIRS=(
 
 # Folders in this repo's config/themes/ symlinked into ~/.local/share/themes
 THEME_DIRS=(
-    TokyoNight-Storm
+    TokyoNight-Night
 )
 
 # GTK theme to activate after linking (leave empty to not touch settings)
-GTK_THEME_NAME="TokyoNight-Storm"
+GTK_THEME_NAME="TokyoNight-Night"
 
 # Files symlinked from the repo root into $HOME, as repo_name:target_name
 # (existing targets are backed up)

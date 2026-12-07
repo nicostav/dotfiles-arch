@@ -1,12 +1,12 @@
-/* Tokyo Night Storm - GTK3
+/* Tokyo Night (Night variant) - GTK3
  * Written from scratch. Flat, rounded, blue accent.
  * Surfaces: window = bg, views/inputs/bars = bg_dark (darker than window).
  */
 
 /* ---------- Palette ---------- */
-@define-color bg            #24283b;
-@define-color bg_dark       #1f2335;
-@define-color bg_darker     #1a1b26;
+@define-color bg            #1a1b26;
+@define-color bg_dark       #16161e;
+@define-color bg_darker     #101014;
 @define-color bg_highlight  #292e42;
 @define-color fg            #c0caf5;
 @define-color fg_dark       #a9b1d6;
@@ -20,7 +20,7 @@
 @define-color yellow        #e0af68;
 @define-color orange        #ff9e64;
 @define-color red           #f7768e;
-@define-color selection     #364a82;
+@define-color selection     #283457;
 @define-color border_color  #3b4261;
 
 /* GTK / app-compat names */

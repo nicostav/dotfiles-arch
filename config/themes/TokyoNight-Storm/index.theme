@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=TokyoNight-Storm
+Comment=Tokyo Night Storm GTK theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=TokyoNight-Storm
+MetacityTheme=TokyoNight-Storm
+IconTheme=Adwaita
+CursorTheme=default
+ButtonLayout=menu:minimize,maximize,close

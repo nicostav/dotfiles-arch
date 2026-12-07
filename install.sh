@@ -57,6 +57,7 @@ PACKAGES=(
     thunar
     thunar-archive-plugin
     thunar-volman
+    tumbler
     thunderbird
     nwg-look
     traceroute
@@ -90,6 +91,14 @@ CONFIG_DIRS=(
     mimeapps.list
     opencode
 )
+
+# Folders in this repo's config/themes/ symlinked into ~/.local/share/themes
+THEME_DIRS=(
+    TokyoNight-Storm
+)
+
+# GTK theme to activate after linking (leave empty to not touch settings)
+GTK_THEME_NAME="TokyoNight-Storm"
 
 # Files symlinked from the repo root into $HOME, as repo_name:target_name
 # (existing targets are backed up)
@@ -254,6 +263,43 @@ link_configs() {
     done
 }
  
+link_themes() {
+    [[ ${#THEME_DIRS[@]} -eq 0 ]] && return
+    local dest="${XDG_DATA_HOME:-$HOME/.local/share}/themes" name
+    log "Linking GTK themes into $dest..."
+    run mkdir -p "$dest"
+    for name in "${THEME_DIRS[@]}"; do
+        if [[ ! -d "$CONFIG_SRC/themes/$name" ]]; then
+            warn "config/themes/$name not found in repo, skipping."
+            continue
+        fi
+        link_path "$CONFIG_SRC/themes/$name" "$dest/$name" "themes/$name"
+    done
+}
+
+# Activate the GTK theme for GTK3 apps (settings.ini) and gsettings
+set_gtk_theme() {
+    [[ -n "$GTK_THEME_NAME" ]] || return
+    log "Setting GTK theme to $GTK_THEME_NAME..."
+    local ini="$CONFIG_DEST/gtk-3.0/settings.ini"
+    if [[ -f "$ini" ]] && grep -q '^gtk-theme-name=' "$ini"; then
+        run sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$GTK_THEME_NAME/" "$ini"
+    elif [[ -f "$ini" ]]; then
+        run sed -i "/^\[Settings\]/a gtk-theme-name=$GTK_THEME_NAME" "$ini"
+    else
+        run mkdir -p "$(dirname "$ini")"
+        if $DRY_RUN; then
+            printf '    [dry-run] write %s\n' "$ini"
+        else
+            printf '[Settings]\ngtk-theme-name=%s\n' "$GTK_THEME_NAME" > "$ini"
+        fi
+    fi
+    if command -v gsettings >/dev/null; then
+        run gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME_NAME" \
+            || warn "gsettings failed (no session bus?), only settings.ini was updated."
+    fi
+}
+
 clone_if_missing() {
     local url="$1" dest="$2"
     if [[ -d "$dest" ]]; then
@@ -316,6 +362,8 @@ main() {
     if $LINKS_ONLY; then
         [[ $EUID -eq 0 ]] && die "Run as your normal user, not root."
         link_configs
+        link_themes
+        set_gtk_theme
         log "Done (links only)."
         return
     fi
@@ -323,6 +371,8 @@ main() {
     install_packages
     install_aur_packages
     link_configs
+    link_themes
+    set_gtk_theme
     install_ohmyzsh
     enable_services
     log "Done."

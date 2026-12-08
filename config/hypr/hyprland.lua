@@ -40,12 +40,25 @@
 
 -- See https://wiki.hypr.land/Configuring/Monitors/
 
-hl.monitor({
-    output   = "",
-    mode     = "preferred",
-    position = "auto",
-    scale    = 1.5,
-})
+-- Per-host settings (monitors, scaling, workspace rules) live in
+-- hosts/<hostname>.lua, selected by /etc/hostname. Unknown hosts get a
+-- generic fallback so Hyprland still starts.
+local hostfile = io.open("/etc/hostname")
+local host = hostfile and hostfile:read("*l") or ""
+if hostfile then hostfile:close() end
+
+-- dofile with an explicit path: independent of Lua's package.path
+local hostpath = (os.getenv("HOME") or "") .. "/.config/hypr/hosts/" .. host .. ".lua"
+local ok, err = pcall(dofile, hostpath)
+if not ok then
+    print("hyprland.lua: no usable " .. hostpath .. " (" .. tostring(err) .. "), using fallback monitor")
+    hl.monitor({
+        output   = "",
+        mode     = "preferred",
+        position = "auto",
+        scale    = 1,
+    })
+end
 
 --################
 
@@ -73,9 +86,6 @@ hl.monitor({
 hl.env("XCURSOR_SIZE", 18)
 
 hl.env("HYPRCURSOR_SIZE", 18)
-
--- Better scaling for Xwayland applications
-hl.env("GDK_SCALE", "2")
 
 --##################
 
@@ -129,9 +139,6 @@ hl.config({
             active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
             inactive_border = "rgba(595959aa)",
         },
-    },
-    xwayland = {
-    	force_zero_scaling = true,
     },
 })
 

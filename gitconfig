@@ -17,7 +17,7 @@
 	gpgsign = true
 
 # GitHub
-[includeIf "hasconfig:remote.*.url:git@github.com:**"]
+[includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
 	path = ~/.config/git/github.gitconfig
 [includeIf "hasconfig:remote.*.url:ssh://git@github.com/**"]
 	path = ~/.config/git/github.gitconfig
@@ -25,5 +25,5 @@
 # Disroot
 [includeIf "hasconfig:remote.*.url:ssh://git@git.disroot.org/**"]
 	path = ~/.config/git/forgejo.gitconfig
-[includeIf "hasconfig:remote.*.url:git@git.disroot.org:**"]
+[includeIf "hasconfig:remote.*.url:git@git.disroot.org:*/**"]
 	path = ~/.config/git/forgejo.gitconfig

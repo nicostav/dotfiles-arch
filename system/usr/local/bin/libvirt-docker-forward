@@ -1,0 +1,41 @@
+#!/bin/sh
+# Let libvirt guest traffic pass Docker's iptables FORWARD DROP policy.
+# Usage: libvirt-docker-forward add|del
+set -eu
+
+IPT="/usr/bin/iptables -w"
+CHAIN=DOCKER-USER
+RULE_IN="-i virbr+ -j ACCEPT"
+RULE_OUT="-o virbr+ -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT"
+
+chain_exists() { $IPT -n -L "$CHAIN" >/dev/null 2>&1; }
+
+case "${1:-}" in
+  add)
+    # Docker may create the chain shortly after the unit is reported as started.
+    i=0
+    until chain_exists; do
+      i=$((i + 1))
+      if [ "$i" -ge 30 ]; then
+        echo "$CHAIN chain not found after 30s" >&2
+        exit 1
+      fi
+      sleep 1
+    done
+    for r in "$RULE_IN" "$RULE_OUT"; do
+      # shellcheck disable=SC2086  # word splitting of $r is intended
+      $IPT -C "$CHAIN" $r 2>/dev/null || $IPT -I "$CHAIN" $r
+    done
+    ;;
+  del)
+    chain_exists || exit 0
+    for r in "$RULE_IN" "$RULE_OUT"; do
+      # shellcheck disable=SC2086
+      while $IPT -D "$CHAIN" $r 2>/dev/null; do :; done
+    done
+    ;;
+  *)
+    echo "usage: $0 add|del" >&2
+    exit 2
+    ;;
+esac

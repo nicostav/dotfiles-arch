@@ -365,6 +365,21 @@ enable_services() {
     done
 }
  
+# System files (outside $HOME) are copied with root rights, never symlinked.
+install_system_files() {
+    local unit=libvirt-docker-forward.service
+    local src="$REPO_DIR/system"
+    if ! command -v iptables >/dev/null || ! command -v docker >/dev/null; then
+        warn "iptables or docker not found, skipping libvirt-docker-forward."
+        return
+    fi
+    log "Installing libvirt/Docker forwarding fix..."
+    run sudo install -Dm755 "$src/usr/local/bin/libvirt-docker-forward" /usr/local/bin/libvirt-docker-forward
+    run sudo install -Dm644 "$src/etc/systemd/system/$unit" "/etc/systemd/system/$unit"
+    run sudo systemctl daemon-reload
+    run sudo systemctl enable --now "$unit"
+}
+
 main() {
     $DRY_RUN && log "DRY RUN - nothing will be changed."
     if $LINKS_ONLY; then
@@ -383,6 +398,7 @@ main() {
     set_gtk_theme
     install_ohmyzsh
     enable_services
+    install_system_files
     log "Done."
 }
  

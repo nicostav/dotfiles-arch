@@ -1,0 +1,14 @@
+[Unit]
+Description=Allow libvirt guest traffic through Docker's FORWARD drop policy
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/libvirt-docker-forward add
+ExecStop=/usr/local/bin/libvirt-docker-forward del
+
+[Install]
+WantedBy=docker.service

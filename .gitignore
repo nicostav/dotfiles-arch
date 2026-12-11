@@ -2,6 +2,7 @@
 config/opencode/plans/
 config/opencode/service.json
 config/opencode/secrets/
+config/systemd/user/default.target.wants/
 
 # never commit private keys
 id_*

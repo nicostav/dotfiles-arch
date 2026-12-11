@@ -74,6 +74,20 @@ window#waybar {
     background: rgba(26, 27, 38, 0.9);
 }
 
+/* Battery states (Tokyo Night: green / yellow / red) */
+#battery.charging,
+#battery.plugged {
+    color: #9ece6a;
+}
+
+#battery.warning:not(.charging) {
+    color: #e0af68;
+}
+
+#battery.critical:not(.charging) {
+    color: #f7768e;
+}
+
 #workspaces button {
   background: transparent;
   font-family:

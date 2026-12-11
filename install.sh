@@ -66,6 +66,12 @@ PACKAGES=(
     vim
     wget
     wireguard-tools
+    qemu-full
+    libvirt
+    virt-manager
+    dnsmasq
+    edk2-ovmf
+    swtpm
 )
 
 # AUR packages (leave empty to skip the AUR helper entirely)

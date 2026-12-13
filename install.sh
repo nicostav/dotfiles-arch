@@ -48,8 +48,6 @@ PACKAGES=(
     network-manager-applet
     obsidian
     otf-font-awesome
-    portfolio-performance
-    poweralertd
     python-pipx
     signal-desktop
     smartmontools
@@ -76,12 +74,14 @@ PACKAGES=(
 
 # AUR packages (leave empty to skip the AUR helper entirely)
 AUR_PACKAGES=(
-    zen-browser
+    zen-browser-bin
     vscodium-bin
     onlyoffice-bin
-    hstr-git
+    hstr
     synology-drive
     tokyonight-gtk-theme-git
+    portfolio-performance
+    poweralertd
 )
 
 # Folders in this repo's config/ dir to symlink into ~/.config

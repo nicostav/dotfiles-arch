@@ -38,3 +38,10 @@ Keep short; a project AGENTS.md can override a rule for that repo.
 - Write all plans to /home/arch/workspace/plans/ as Markdown, named <project>-<topic>.md.
 - Before starting implementation, check that directory for an existing plan for the current project and follow it.
 - Never write plans anywhere else.
+
+## Docs
+
+- When a change alters behaviour, commands, layout or a documented rule, update
+  README, `docs/` and the project's AGENTS.md in the same commit.
+- In AGENTS.md and docs, write facts and rules, never status (branch names,
+  "unmerged", "done"). Status belongs in changelogs, PRs and plans.

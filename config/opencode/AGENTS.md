@@ -45,3 +45,6 @@ Keep short; a project AGENTS.md can override a rule for that repo.
   README, `docs/` and the project's AGENTS.md in the same commit.
 - In AGENTS.md and docs, write facts and rules, never status (branch names,
   "unmerged", "done"). Status belongs in changelogs, PRs and plans.
+- If the project has a CHANGELOG.md, add an entry under "Unreleased" in the same
+  commit for every user-visible change (features, fixes, renames, behaviour or
+  config changes). Skip pure refactors, tests and CI-only changes.

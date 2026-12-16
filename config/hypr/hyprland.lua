@@ -87,6 +87,9 @@ hl.env("XCURSOR_SIZE", 18)
 
 hl.env("HYPRCURSOR_SIZE", 18)
 
+-- Disable opencode from reading claude code skills, etc.
+hl.env("OPENCODE_DISABLE_CLAUDE_CODE", "1")
+
 --##################
 
 --## PERMISSIONS ###

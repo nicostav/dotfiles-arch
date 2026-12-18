@@ -54,6 +54,7 @@ image/x-xpixmap=sxiv.desktop
 image/avif=sxiv.desktop
 image/heic=sxiv.desktop
 image/jxl=sxiv.desktop
+x-scheme-handler/keymapp=keymapp-handler.desktop
 
 [Added Associations]
 x-scheme-handler/mailto=userapp-Thunderbird-8LNZI3.desktop;

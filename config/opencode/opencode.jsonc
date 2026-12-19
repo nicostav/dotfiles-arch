@@ -2,20 +2,34 @@
   "$schema": "https://opencode.ai/config.json",
   "compaction": {
     "auto": true,
-    "buffer": "85%",          // window × (1 − buffer) = compaction point
+    "buffer": "15%",          // share of the window kept free; compaction triggers at ~85% full
     "keep": { "tokens": 15000 }
   },
   "share": "disabled",
-  "autoupdate": "notify",
+  "update": "notify",
   "default_agent": "build",
-  "plugins": [
-    "~/.tools/opencode-mistral-subscription/opencode-mistral-subscription"
+  "skills": ["~/.config/opencode/skills"],
+
+  // ------------------------------------------------------------------
+  // Hard denies. Run after permissions and saved approvals; can only tighten.
+  // ------------------------------------------------------------------
+  "policies": [
+    { "action": "tool.use", "resource": "shell:sudo *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rmdir *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:chown *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:ssh *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:scp *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git pull *", "effect": "deny" },
+    // Never bypass or change commit signing
+    { "action": "tool.use", "resource": "shell:git *--no-gpg-sign*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -c commit.gpgsign*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git config *gpgsign*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git config *signingkey*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git config *gpg.format*", "effect": "deny" }
   ],
-  "skills": {
-    "paths": [
-      "~/.config/opencode/skills"
-    ]
-  },
+
   // ------------------------------------------------------------------
   // Global permissions. 
   // Rules are evaluated in order; the LAST matching rule wins. 
@@ -30,11 +44,11 @@
     { "action": "list", "resource": "*", "effect": "allow" },
     { "action": "glob", "resource": "*", "effect": "allow" },
     { "action": "grep", "resource": "*", "effect": "allow" },
-    { "action": "mcp_*", "resource": "*", "effect": "ask" },
     { "action": "webfetch", "resource": "*", "effect": "ask" },
     { "action": "websearch", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
     { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "/home/arch/workspace/plans/*", "effect": "allow" },
 
 	// Not asking for loading skills
     { "action": "skill", "resource": "*", "effect": "allow" },
@@ -81,9 +95,7 @@
     { "action": "shell", "resource": "ls *", "effect": "allow" },
     { "action": "shell", "resource": "rg *", "effect": "allow" },
     { "action": "shell", "resource": "grep *", "effect": "allow" },
-    { "action": "shell", "resource": "git status", "effect": "allow" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
-    { "action": "shell", "resource": "git diff", "effect": "allow" },
     { "action": "shell", "resource": "git diff *", "effect": "allow" },
     { "action": "shell", "resource": "git log *", "effect": "allow" },
     { "action": "shell", "resource": "git show *", "effect": "allow" },
@@ -94,15 +106,7 @@
     { "action": "shell", "resource": "pnpm run lint *", "effect": "allow" },
     { "action": "shell", "resource": "bun run lint *", "effect": "allow" },
 
-    // Shell deny and ask actions
-    { "action": "shell", "resource": "git push*", "effect": "deny" },
-    { "action": "shell", "resource": "git pull*", "effect": "deny" },
-    { "action": "shell", "resource": "rm *", "effect": "deny" },
-    { "action": "shell", "resource": "rmdir *", "effect": "deny" },
-    { "action": "shell", "resource": "sudo *", "effect": "deny" },
-    { "action": "shell", "resource": "chown *", "effect": "deny" },
-    { "action": "shell", "resource": "ssh *", "effect": "deny" },
-    { "action": "shell", "resource": "scp *", "effect": "deny" },
+    // Shell ask actions (hard denies live in "policies")
     { "action": "shell", "resource": "curl *", "effect": "ask" },
     { "action": "shell", "resource": "wget *", "effect": "ask" },
     { "action": "shell", "resource": "rsync *", "effect": "ask" },
@@ -114,14 +118,18 @@
       "description": "Default secure build agent for local coding tasks",
       "mode": "primary",
       "permissions": [
-		// Shell action
+        // Shell: read-only and file basics
         { "action": "shell", "resource": "pwd", "effect": "allow" },
         { "action": "shell", "resource": "cd *", "effect": "allow" },
         { "action": "shell", "resource": "ls *", "effect": "allow" },
         { "action": "shell", "resource": "cat *", "effect": "allow" },
+        // cat on env files: ask
+        { "action": "shell", "resource": "cat *.env*", "effect": "ask" },
         { "action": "shell", "resource": "head *", "effect": "allow" },
         { "action": "shell", "resource": "tail *", "effect": "allow" },
         { "action": "shell", "resource": "find *", "effect": "allow" },
+        { "action": "shell", "resource": "find * -exec*", "effect": "ask" },
+        { "action": "shell", "resource": "find * -delete*", "effect": "ask" },
         { "action": "shell", "resource": "tree *", "effect": "allow" },
         { "action": "shell", "resource": "wc *", "effect": "allow" },
         { "action": "shell", "resource": "file *", "effect": "allow" },
@@ -136,26 +144,68 @@
         { "action": "shell", "resource": "echo *", "effect": "allow" },
         { "action": "shell", "resource": "sleep *", "effect": "allow" },
         { "action": "shell", "resource": "sed *", "effect": "allow" },
+        { "action": "shell", "resource": "sed -i*", "effect": "ask" },
+        { "action": "shell", "resource": "sed * -i*", "effect": "ask" },
         { "action": "shell", "resource": "grep *", "effect": "allow" },
         { "action": "shell", "resource": "cut *", "effect": "allow" },
-		{ "action": "shell", "resource": "uname *", "effect": "allow" },
+        { "action": "shell", "resource": "uname *", "effect": "allow" },
 
-		// More coding related shell actions
+        // Git: allow by default, ask for anything that rewrites state or config
         { "action": "shell", "resource": "git *", "effect": "allow" },
-        { "action": "shell", "resource": "npm *", "effect": "allow" },
-        { "action": "shell", "resource": "pnpm *", "effect": "allow" },
-        { "action": "shell", "resource": "yarn *", "effect": "allow" },
-        { "action": "shell", "resource": "bun *", "effect": "allow" },
-        { "action": "shell", "resource": "node *", "effect": "allow" },
-        { "action": "shell", "resource": "npx *", "effect": "allow" },
-        { "action": "shell", "resource": "python *", "effect": "allow" },
-        { "action": "shell", "resource": "python3 *", "effect": "allow" },
-        { "action": "shell", "resource": "pip *", "effect": "allow" },
-        { "action": "shell", "resource": "pip3 *", "effect": "allow" },
-        { "action": "shell", "resource": "uv *", "effect": "allow" },
+        { "action": "shell", "resource": "git commit *", "effect": "ask" },
+        { "action": "shell", "resource": "git config *", "effect": "ask" },
+        { "action": "shell", "resource": "git -C *", "effect": "ask" },
+        { "action": "shell", "resource": "git -c *", "effect": "ask" },
+        { "action": "shell", "resource": "git restore *", "effect": "ask" },
+        { "action": "shell", "resource": "git checkout -- *", "effect": "ask" },
+        { "action": "shell", "resource": "git stash drop*", "effect": "ask" },
+        { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
+        { "action": "shell", "resource": "git reset --hard*", "effect": "ask" },
+        { "action": "shell", "resource": "git clean*", "effect": "ask" },
+        { "action": "shell", "resource": "git rebase*", "effect": "ask" },
+        { "action": "shell", "resource": "git cherry-pick*", "effect": "ask" },
+        { "action": "shell", "resource": "git diff *--output*", "effect": "ask" },
+
+        // Host toolchains: ask; quality gates below are allowed
+        { "action": "shell", "resource": "npm *", "effect": "ask" },
+        { "action": "shell", "resource": "pnpm *", "effect": "ask" },
+        { "action": "shell", "resource": "yarn *", "effect": "ask" },
+        { "action": "shell", "resource": "bun *", "effect": "ask" },
+        { "action": "shell", "resource": "node *", "effect": "ask" },
+        { "action": "shell", "resource": "npx *", "effect": "ask" },
+        { "action": "shell", "resource": "python *", "effect": "ask" },
+        { "action": "shell", "resource": "python3 *", "effect": "ask" },
+        { "action": "shell", "resource": "pip *", "effect": "ask" },
+        { "action": "shell", "resource": "pip3 *", "effect": "ask" },
+        { "action": "shell", "resource": "uv *", "effect": "ask" },
+        { "action": "shell", "resource": "cargo *", "effect": "ask" },
+        { "action": "shell", "resource": "go *", "effect": "ask" },
+        { "action": "shell", "resource": "npm test *", "effect": "allow" },
+        { "action": "shell", "resource": "npm run test *", "effect": "allow" },
+        { "action": "shell", "resource": "npm run lint *", "effect": "allow" },
+        { "action": "shell", "resource": "npm run typecheck *", "effect": "allow" },
+        { "action": "shell", "resource": "pnpm test *", "effect": "allow" },
+        { "action": "shell", "resource": "pnpm run test *", "effect": "allow" },
+        { "action": "shell", "resource": "pnpm run lint *", "effect": "allow" },
+        { "action": "shell", "resource": "pnpm run typecheck *", "effect": "allow" },
+        { "action": "shell", "resource": "bun test *", "effect": "allow" },
+        { "action": "shell", "resource": "bun run lint *", "effect": "allow" },
+        { "action": "shell", "resource": "uv run pytest *", "effect": "allow" },
+        { "action": "shell", "resource": "uv run ruff *", "effect": "allow" },
+        { "action": "shell", "resource": "cargo check *", "effect": "allow" },
+        { "action": "shell", "resource": "cargo test *", "effect": "allow" },
+        { "action": "shell", "resource": "cargo build *", "effect": "allow" },
+        { "action": "shell", "resource": "cargo clippy *", "effect": "allow" },
+        { "action": "shell", "resource": "cargo fmt *", "effect": "allow" },
+        { "action": "shell", "resource": "go test *", "effect": "allow" },
+        { "action": "shell", "resource": "go build *", "effect": "allow" },
+        { "action": "shell", "resource": "go vet *", "effect": "allow" },
+        { "action": "shell", "resource": "go fmt *", "effect": "allow" },
+        { "action": "shell", "resource": "node --version", "effect": "allow" },
+        { "action": "shell", "resource": "python3 --version", "effect": "allow" },
+
+        // Tools that run quality checks
         { "action": "shell", "resource": "make *", "effect": "allow" },
-        { "action": "shell", "resource": "cargo *", "effect": "allow" },
-        { "action": "shell", "resource": "go *", "effect": "allow" },
         { "action": "shell", "resource": "gofmt *", "effect": "allow" },
         { "action": "shell", "resource": "tsc *", "effect": "allow" },
         { "action": "shell", "resource": "jest *", "effect": "allow" },
@@ -164,29 +214,20 @@
         { "action": "shell", "resource": "eslint *", "effect": "allow" },
         { "action": "shell", "resource": "prettier *", "effect": "allow" },
         { "action": "shell", "resource": "biome *", "effect": "allow" },
+        { "action": "shell", "resource": "ruff *", "effect": "allow" },
 
-		// Docker shell actions
+        // Docker
         { "action": "shell", "resource": "docker compose *", "effect": "allow" },
-		{ "action": "shell", "resource": "docker build *", "effect": "allow" },
-		{ "action": "shell", "resource": "docker buildx *", "effect": "allow" },
-		{ "action": "shell", "resource": "docker ps *", "effect": "allow" },
-		{ "action": "shell", "resource": "docker --version", "effect": "allow" },
-		{ "action": "shell", "resource": "docker info *", "effect": "allow" },
+        { "action": "shell", "resource": "docker build *", "effect": "allow" },
+        { "action": "shell", "resource": "docker buildx *", "effect": "allow" },
+        { "action": "shell", "resource": "docker ps *", "effect": "allow" },
+        { "action": "shell", "resource": "docker --version", "effect": "allow" },
+        { "action": "shell", "resource": "docker info *", "effect": "allow" },
 
-        // Shell deny / ask actions
-        { "action": "shell", "resource": "git push*", "effect": "deny" },
-        { "action": "shell", "resource": "git pull*", "effect": "deny" },
-        { "action": "shell", "resource": "git reset --hard*", "effect": "ask" },
-        { "action": "shell", "resource": "git clean*", "effect": "ask" },
-        { "action": "shell", "resource": "git rebase*", "effect": "ask" },
-        { "action": "shell", "resource": "git cherry-pick*", "effect": "ask" },
-        { "action": "shell", "resource": "rm *", "effect": "deny" },
-        { "action": "shell", "resource": "rmdir *", "effect": "deny" },
-        { "action": "shell", "resource": "sudo *", "effect": "deny" },
-        { "action": "shell", "resource": "chown *", "effect": "deny" },
-        { "action": "shell", "resource": "ssh *", "effect": "deny" },
-        { "action": "shell", "resource": "scp *", "effect": "deny" },
+        // Never let the agent touch opencode config through the shell
+        { "action": "shell", "resource": "* *opencode.json*", "effect": "ask" },
 
+        // Edit
         { "action": "edit", "resource": "*", "effect": "allow" },
         { "action": "edit", "resource": ".opencode/**", "effect": "deny" },
         { "action": "edit", "resource": "**/.opencode/**", "effect": "deny" },
@@ -200,43 +241,68 @@
         { "action": "edit", "resource": "**/*secret*", "effect": "deny" },
         { "action": "edit", "resource": "**/*token*", "effect": "deny" },
         { "action": "edit", "resource": "**/*credential*", "effect": "deny" },
+        { "action": "edit", "resource": "/home/arch/workspace/plans/*", "effect": "allow" },
+
+        // Web (MCP falls under the global catch-all ask)
         { "action": "webfetch", "resource": "*", "effect": "deny" },
         { "action": "websearch", "resource": "*", "effect": "deny" },
-        { "action": "mcp_*", "resource": "*", "effect": "deny" },
 
-        // Allow Agent using
+        // Subagents
         { "action": "subagent", "resource": "reviewer", "effect": "allow" },
+        { "action": "subagent", "resource": "security-reviewer", "effect": "allow" },
         { "action": "subagent", "resource": "explore", "effect": "allow" },
 
-	// External directory
-	{ "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
-	{ "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
-	{ "action": "external_directory", "resource": "~/workspace/plans/*", "effect": "allow" },
-	{ "action": "edit", "resource": "/home/arch/workspace/plans/*", "effect": "allow" }
+        // External directories
+        { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+        { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" }
       ]
     },
-	// Planing Agent
+    // Planning agent
     "plan": {
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": "/home/arch/workspace/plans/*", "effect": "allow" }
       ]
     },
-    // Read-only reviewer for /review
+    // Read-only reviewer for /review; procedure lives in the code-review skill
     "reviewer": {
       "description": "Strict read-only code reviewer; reports findings in severity order, never edits files",
       "mode": "subagent",
-      "steps": 12,
-      "system": "You are a strict, adversarial code reviewer. You never modify files; you only report findings. If the 'code-review' skill is permitted, load it and follow it. Read the full diff and enough surrounding code to judge in context; never report a finding you have not verified against the code, and label anything unverified as suspicion. Findings in severity order: correctness bugs, missing tests for changed behavior, security, measurable performance, then at most 5 minor style notes. Each finding: severity, file:line, what, why, and a suggested direction; never write the fix. End with a one-line verdict: 'ship it' or 'request changes: N blocking'. If you find nothing blocking, say so plainly; do not invent findings.",
+      "steps": 20,
+      "system": "You are a strict, read-only code reviewer. Load the `code-review` skill and follow it exactly. Never modify files and never write fixes.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "git diff*", "effect": "allow" },
-        { "action": "shell", "resource": "git show*", "effect": "allow" },
-        { "action": "shell", "resource": "git log*", "effect": "allow" },
-        { "action": "shell", "resource": "git status*", "effect": "allow" },
-        { "action": "shell", "resource": "git ls-files*", "effect": "allow" }
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "git blame *", "effect": "allow" },
+        { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *--output*", "effect": "deny" }
+      ]
+    },
+    // Read-only security reviewer for /security-review; inherits the main model
+    "security-reviewer": {
+      "description": "Read-only security reviewer; reports exploitable findings, never edits files",
+      "mode": "subagent",
+      "steps": 25,
+      "system": "You are a strict, read-only security reviewer. Load the `security-review` skill and follow it exactly. Never modify files and never write fixes.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "git blame *", "effect": "allow" },
+        { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
+        { "action": "shell", "resource": "docker run --rm *", "effect": "ask" },
+        { "action": "shell", "resource": "git diff *--output*", "effect": "deny" }
       ]
     },
     // Overrides the built-in explore agent to carry over the web-ask tasks

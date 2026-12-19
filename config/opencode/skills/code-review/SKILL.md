@@ -4,8 +4,12 @@ description: Use when reviewing code, diffs, or pull requests, including when ac
 ---
 # Code review procedure
 
+Read-only: never modify files and never write fixes. Report findings in
+severity order. Read the full diff and enough surrounding code to judge in
+context.
+
 Review in this order. Never report a finding you have not verified by reading
-the actual code; label unverified suspicions as such.
+the actual code; label anything unverified as "suspicion".
 
 1. **Read the diff in context.** Do not review hunks in isolation. Find call
    sites and check what else depends on changed signatures, return types,

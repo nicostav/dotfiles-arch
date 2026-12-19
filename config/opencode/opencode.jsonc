@@ -307,6 +307,7 @@
     },
     // Overrides the built-in explore agent to carry over the web-ask tasks
     "explore": {
+      "model": "claude-agent/haiku",
       "permissions": [
         { "action": "webfetch", "resource": "*", "effect": "ask" },
         { "action": "websearch", "resource": "*", "effect": "ask" }

@@ -16,8 +16,18 @@ Keep short; a project AGENTS.md can override a rule for that repo.
   `npm i -g`, `cargo install`, pipx) without asking first.
 - Start or restart long-lived services only when the task requires it, and
   report exactly what was started and on which ports.
+- Host package managers and interpreters (npm, pip, cargo, go, node, python, ...)
+  need approval; quality gates (test, lint, typecheck, build) don't. Prefer
+  `docker compose run --rm`.
 - Deviate from Docker only when it genuinely does not fit (host kernel or
   device access, idea-prototyping) and say why you deviated.
+
+## Permissions
+
+- If a tool call is denied or waits for approval, do not reach the same result
+  another way: `sed -i`/`mv`/`cp` instead of the edit tool, `find -delete`
+  instead of `rm`, `cat` on a file the read tool refused, `git -C` instead of
+  plain git. Stop and tell me.
 
 ## Git
 

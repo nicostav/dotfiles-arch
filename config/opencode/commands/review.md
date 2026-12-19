@@ -1,19 +1,28 @@
 ---
-description: Review the current changes (uncommitted work, or a focus you name) with the read-only reviewer
+description: Review the whole branch (committed changes against the base plus uncommitted work) with the read-only reviewer
 agent: reviewer
 ---
-Review the current changes in this repository.
+Review the changes on this branch.
 
-Uncommitted work:
+Status:
 !`git status --short`
 
-Diff summary against HEAD:
-!`git diff --stat HEAD`
+Current branch:
+!`git branch --show-current`
 
-Branch and recent commits:
-!`git branch --show-current && git log --oneline -5`
+Base (merge-base with main/master, or "none"):
+!`git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null || echo none`
 
-Use `git diff`, `git show`, and `git log` yourself to read the full changes with
-context, then report findings per your review procedure.
+Commits on this branch since base:
+!`git log --oneline $(git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null || git rev-list --max-parents=0 HEAD)..HEAD 2>/dev/null`
 
-Focus (may be empty): $ARGUMENTS
+Uncommitted diff summary against HEAD:
+!`git diff --stat HEAD 2>/dev/null`
+
+Review the committed branch changes against the base plus any uncommitted work.
+If the base is "none", review the commits listed and the working tree. Use
+`git diff <base>...HEAD`, `git diff HEAD`, `git show` and `git log` yourself to
+read the full changes with context, then report findings per your review
+procedure.
+
+Focus (may narrow the scope to paths, commits or a topic; may be empty): $ARGUMENTS

@@ -126,3 +126,5 @@ export HSTR_TIOCSTI=n
 
 # Qemu Hypervisor
 export LIBVIRT_DEFAULT_URI=qemu:///system
+# Stop opencode from loading Claude Code config and skills
+export OPENCODE_DISABLE_CLAUDE_CODE=1

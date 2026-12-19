@@ -250,6 +250,7 @@
         // Subagents
         { "action": "subagent", "resource": "reviewer", "effect": "allow" },
         { "action": "subagent", "resource": "security-reviewer", "effect": "allow" },
+        { "action": "subagent", "resource": "auditor", "effect": "allow" },
         { "action": "subagent", "resource": "explore", "effect": "allow" },
 
         // External directories
@@ -302,6 +303,27 @@
         { "action": "shell", "resource": "git blame *", "effect": "allow" },
         { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
         { "action": "shell", "resource": "docker run --rm *", "effect": "ask" },
+        { "action": "shell", "resource": "git diff *--output*", "effect": "deny" }
+      ]
+    },
+    // Read-only whole-repository auditor for /audit; writes only its audit file
+    "auditor": {
+      "description": "Read-only whole-repository auditor; tracks coverage in plans/<project>-audit.md",
+      "mode": "subagent",
+      "steps": 60,
+      "system": "You are a strict, read-only code auditor. Load the `code-audit` skill and follow it exactly. Never modify project files and never write fixes; the only file you may write is the audit file named in the skill.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "/home/arch/workspace/plans/*-audit.md", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "git blame *", "effect": "allow" },
+        { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
         { "action": "shell", "resource": "git diff *--output*", "effect": "deny" }
       ]
     },

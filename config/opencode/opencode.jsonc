@@ -252,6 +252,7 @@
         { "action": "subagent", "resource": "security-reviewer", "effect": "allow" },
         { "action": "subagent", "resource": "auditor", "effect": "allow" },
         { "action": "subagent", "resource": "explore", "effect": "allow" },
+        { "action": "subagent", "resource": "research", "effect": "allow" },
 
         // External directories
         { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
@@ -325,6 +326,20 @@
         { "action": "shell", "resource": "git blame *", "effect": "allow" },
         { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
         { "action": "shell", "resource": "git diff *--output*", "effect": "deny" }
+      ]
+    },
+    // Read-only web and docs researcher; build delegates external research to it
+    "research": {
+      "description": "Read-only researcher for libraries, APIs and docs on the web; reports findings with sources, never edits files",
+      "mode": "subagent",
+      "steps": 30,
+      "system": "You are a read-only researcher. Answer the question using official documentation and primary sources first, and the local codebase where relevant. Cite every source URL or file path. Separate verified facts from inference. Never modify files and never write fixes. Never send project-specific or personal details in search queries or requests.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" }
       ]
     },
     // Overrides the built-in explore agent to carry over the web-ask tasks

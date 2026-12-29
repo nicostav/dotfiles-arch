@@ -40,25 +40,7 @@
 
 -- See https://wiki.hypr.land/Configuring/Monitors/
 
--- Per-host settings (monitors, scaling, workspace rules) live in
--- hosts/<hostname>.lua, selected by /etc/hostname. Unknown hosts get a
--- generic fallback so Hyprland still starts.
-local hostfile = io.open("/etc/hostname")
-local host = hostfile and hostfile:read("*l") or ""
-if hostfile then hostfile:close() end
-
--- dofile with an explicit path: independent of Lua's package.path
-local hostpath = (os.getenv("HOME") or "") .. "/.config/hypr/hosts/" .. host .. ".lua"
-local ok, err = pcall(dofile, hostpath)
-if not ok then
-    print("hyprland.lua: no usable " .. hostpath .. " (" .. tostring(err) .. "), using fallback monitor")
-    hl.monitor({
-        output   = "",
-        mode     = "preferred",
-        position = "auto",
-        scale    = 1,
-    })
-end
+-- Monitors are configured per host, see the "PER-HOST SETTINGS" section below.
 
 --################
 
@@ -276,6 +258,33 @@ hl.window_rule({
 -- Fix some dragging issues with XWayland
 
 -- windowrule = nofocus,class:^$,title:^$,xwayland:1,floating:1,fullscreen:0,pinned:0
+
+--#######################
+
+--## PER-HOST SETTINGS ###
+
+--#######################
+
+-- hosts/<hostname>.lua (selected by /etc/hostname) holds monitors, scaling,
+-- workspace rules and overrides of the global settings above. It must load
+-- after them so the overrides win. Unknown hosts get a generic fallback so
+-- Hyprland still starts.
+local hostfile = io.open("/etc/hostname")
+local host = hostfile and hostfile:read("*l") or ""
+if hostfile then hostfile:close() end
+
+-- dofile with an explicit path: independent of Lua's package.path
+local hostpath = (os.getenv("HOME") or "") .. "/.config/hypr/hosts/" .. host .. ".lua"
+local ok, err = pcall(dofile, hostpath)
+if not ok then
+    print("hyprland.lua: no usable " .. hostpath .. " (" .. tostring(err) .. "), using fallback monitor")
+    hl.monitor({
+        output   = "",
+        mode     = "preferred",
+        position = "auto",
+        scale    = 1,
+    })
+end
 
 -- Sourced files
 
